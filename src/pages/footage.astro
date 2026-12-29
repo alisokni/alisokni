@@ -1,0 +1,236 @@
+
+---
+ // alisokni.com/footage
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>footage — Ali Sokni</title>
+    <meta name="description" content="Footage by Ali Sokni." />
+    <link rel="canonical" href="https://alisokni.com/footage" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/NHaasGroteskDSPro-65Md.otf" as="font" type="font/otf" crossorigin />
+  </head>
+
+  <body class="footage">
+    <a class="footage-home" href="/">ali</a>
+
+    <div class="footage-left">
+      <div class="footage-player">
+        <video
+          id="footage-video"
+          class="footage-video"
+          playsinline
+          preload="metadata"
+          muted
+        >
+          <source
+            src="https://pub-0ddf5a8c627c483683420106eea2cfe0.r2.dev/lostfootage/january2026.mp4"
+            type="video/mp4"
+          />
+          Your browser does not support this video.
+        </video>
+
+        <div class="footage-controls">
+          <button id="play-control" type="button">play</button>
+          <button id="sound-control" type="button">sound</button>
+          <button id="fullscreen-control" type="button">fullscreen</button>
+        </div>
+      </div>
+
+      <span class="footage-caption">january 2026</span>
+    </div>
+
+    <script>
+      const video = document.getElementById("footage-video");
+      const playControl = document.getElementById("play-control");
+      const soundControl = document.getElementById("sound-control");
+      const fullscreenControl = document.getElementById("fullscreen-control");
+
+      playControl.addEventListener("click", () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+
+      video.addEventListener("play", () => {
+        playControl.textContent = "pause";
+      });
+
+      video.addEventListener("pause", () => {
+        playControl.textContent = "play";
+      });
+
+      video.addEventListener("ended", () => {
+        playControl.textContent = "play";
+      });
+
+      soundControl.addEventListener("click", () => {
+        video.muted = !video.muted;
+        soundControl.textContent = video.muted ? "sound" : "mute";
+      });
+
+      fullscreenControl.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (video.requestFullscreen) {
+            await video.requestFullscreen();
+          } else if (video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen();
+          }
+        } catch (error) {
+          console.error("Fullscreen unavailable:", error);
+        }
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: "Haas Grotesk Display";
+    src: url("/fonts/NHaasGroteskDSPro-65Md.otf") format("opentype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  html,
+  body.footage {
+    margin: 0;
+    min-height: 100%;
+    background: #fff;
+    color: #000;
+    overflow-x: hidden;
+  }
+
+  body.footage {
+    font-family: "Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .footage-home,
+  .footage-home:link,
+  .footage-home:visited,
+  .footage-home:hover,
+  .footage-home:active {
+    position: fixed;
+    top: calc(20px + env(safe-area-inset-top));
+    left: calc(24px + env(safe-area-inset-left));
+    z-index: 2;
+    color: #000;
+    text-decoration: none;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .footage-left {
+    position: absolute;
+    top: calc(64px + env(safe-area-inset-top));
+    left: calc(24px + env(safe-area-inset-left));
+    z-index: 1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 14px;
+    width: max-content;
+  }
+
+  .footage-player {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .footage-video {
+    display: block;
+    flex: none;
+    width: 200px;
+    max-width: 40vw;
+    height: auto;
+    margin: 0;
+    background: #000;
+  }
+
+  .footage-controls {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: "Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .footage-controls button {
+    appearance: none;
+    display: inline;
+    border: none;
+    outline: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    color: #000;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-transform: lowercase;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .footage-controls button:hover {
+    opacity: 0.5;
+  }
+
+  .footage-controls button:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footage-caption {
+    display: block;
+    flex: none;
+    font-size: clamp(14px, 1.3vw, 18px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: #000;
+    padding-bottom: 1px;
+  }
+
+  @media (max-width: 640px) {
+    .footage-video {
+      width: 120px;
+    }
+
+    .footage-controls {
+      gap: 10px;
+      font-size: 18px;
+    }
+
+    .footage-left {
+      gap: 10px;
+    }
+  }
+
+  ::selection {
+    background: #000;
+    color: #fff;
+  }
+</style>

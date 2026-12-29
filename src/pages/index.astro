@@ -1,3 +1,4 @@
+
 ---
 // alisokni.com landing page
 const site = "https://alisokni.com";
@@ -9,7 +10,8 @@ const shareImage = site + "/references/alisokni27/18183270571393790.jpg";
 // add your profile links here (instagram, linkedin, etc.) — this is how google connects them to you
 const profiles = [
   "https://paradisiacal.space",
-  // "https://www.instagram.com/alis0kni",
+  // "https://www.instagram.com/YOUR-HANDLE",
+  // "https://www.linkedin.com/in/YOUR-HANDLE",
 ];
 
 const schema = {
@@ -51,8 +53,9 @@ const schema = {
     <!-- tells google this site is about a person named ali sokni -->
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
-    <link rel="icon" type="image/png" href="/images/prototype.PNG" />
-    <link rel="apple-touch-icon" href="/images/prototype.PNG" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/NHaasGroteskDSPro-65Md.otf" as="font" type="font/otf" crossorigin />
   </head>
   <body>
@@ -80,6 +83,7 @@ const schema = {
 
     <div class="corner-left">
       <a class="name link" href="/story">drafts</a>
+      <a class="name link" href="/footage">footage</a>
       <a class="name link" href="https://paradisiacal.space">paradisiacal</a>
     </div>
   </body>
