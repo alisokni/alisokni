@@ -17,6 +17,21 @@
   </head>
 
   <body class="footage">
+    <video
+      id="background-video"
+      class="background-video"
+      playsinline
+      muted
+      loop
+      preload="auto"
+      aria-hidden="true"
+    >
+      <source
+        src="https://pub-0ddf5a8c627c483683420106eea2cfe0.r2.dev/lostfootage/january2026.mp4"
+        type="video/mp4"
+      />
+    </video>
+
     <a class="footage-home" href="/">ali</a>
 
     <div class="footage-left">
@@ -47,28 +62,79 @@
 
     <script>
       const video = document.getElementById("footage-video");
+      const backgroundVideo = document.getElementById("background-video");
       const playControl = document.getElementById("play-control");
       const soundControl = document.getElementById("sound-control");
       const fullscreenControl = document.getElementById("fullscreen-control");
+      const page = document.body;
 
-      playControl.addEventListener("click", () => {
+      let backgroundActive = false;
+      let syncing = false;
+
+      function activateBackground() {
+        backgroundActive = true;
+        page.classList.add("background-active");
+
+        backgroundVideo.currentTime = video.currentTime;
+        backgroundVideo.play().catch(() => {});
+      }
+
+      function deactivateBackground() {
+        backgroundActive = false;
+        page.classList.remove("background-active");
+        backgroundVideo.pause();
+      }
+
+      playControl.addEventListener("click", async () => {
         if (video.paused) {
+          activateBackground();
           video.play().catch(() => {});
         } else {
           video.pause();
+          deactivateBackground();
         }
       });
 
       video.addEventListener("play", () => {
         playControl.textContent = "pause";
+
+        if (!backgroundActive) {
+          activateBackground();
+        }
+
+        backgroundVideo.play().catch(() => {});
       });
 
       video.addEventListener("pause", () => {
         playControl.textContent = "play";
+        deactivateBackground();
       });
 
       video.addEventListener("ended", () => {
         playControl.textContent = "play";
+        deactivateBackground();
+      });
+
+      video.addEventListener("timeupdate", () => {
+        if (!backgroundActive || syncing) return;
+
+        if (Math.abs(backgroundVideo.currentTime - video.currentTime) > 0.25) {
+          syncing = true;
+          backgroundVideo.currentTime = video.currentTime;
+          syncing = false;
+        }
+      });
+
+      backgroundVideo.addEventListener("play", () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      });
+
+      backgroundVideo.addEventListener("pause", () => {
+        if (!video.paused && backgroundActive) {
+          video.pause();
+        }
       });
 
       soundControl.addEventListener("click", () => {
@@ -116,6 +182,24 @@
     font-weight: 500;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .background-video {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    object-fit: cover;
+    background: #000;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  body.background-active .background-video {
+    opacity: 1;
   }
 
   .footage-home,
@@ -191,16 +275,18 @@
     cursor: pointer;
     text-transform: lowercase;
     -webkit-tap-highlight-color: transparent;
+    text-decoration: none;
   }
 
   .footage-controls button:hover {
     opacity: 0.5;
   }
 
+  /* No underline or browser focus decoration */
+  .footage-controls button:focus,
   .footage-controls button:focus-visible {
     outline: none;
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    text-decoration: none;
   }
 
   .footage-caption {
@@ -212,6 +298,19 @@
     white-space: nowrap;
     color: #000;
     padding-bottom: 1px;
+  }
+
+  /* White labels over the background video */
+  body.background-active .footage-home,
+  body.background-active .footage-controls button,
+  body.background-active .footage-caption {
+    color: #fff;
+  }
+
+  /* Hovered controls turn black */
+  body.background-active .footage-controls button:hover {
+    color: #000;
+    opacity: 1;
   }
 
   @media (max-width: 640px) {
