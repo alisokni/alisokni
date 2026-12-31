@@ -17,31 +17,21 @@
   </head>
 
   <body class="footage">
-    <video
-      id="background-video"
-      class="background-video"
-      playsinline
-      muted
-      loop
-      preload="auto"
-      aria-hidden="true"
-    >
-      <source
-        src="https://pub-0ddf5a8c627c483683420106eea2cfe0.r2.dev/lostfootage/january2026.mp4"
-        type="video/mp4"
-      />
-    </video>
 
     <a class="footage-home" href="/">ali</a>
 
     <div class="footage-left">
+
       <div class="footage-player">
+
         <video
           id="footage-video"
           class="footage-video"
           playsinline
-          preload="metadata"
+          webkit-playsinline
+          preload="auto"
           muted
+          loop
         >
           <source
             src="https://pub-0ddf5a8c627c483683420106eea2cfe0.r2.dev/lostfootage/january2026.mp4"
@@ -55,111 +45,117 @@
           <button id="sound-control" type="button">sound</button>
           <button id="fullscreen-control" type="button">fullscreen</button>
         </div>
+
       </div>
 
       <span class="footage-caption">january 2026</span>
+
     </div>
 
     <script>
       const video = document.getElementById("footage-video");
-      const backgroundVideo = document.getElementById("background-video");
       const playControl = document.getElementById("play-control");
       const soundControl = document.getElementById("sound-control");
       const fullscreenControl = document.getElementById("fullscreen-control");
       const page = document.body;
 
       let backgroundActive = false;
-      let syncing = false;
 
-      function activateBackground() {
+      // PLAY / PAUSE
+
+      playControl.addEventListener("click", async () => {
+
+        if (video.paused) {
+
+          try {
+            await video.play();
+          } catch (error) {
+            console.error("Video playback failed:", error);
+          }
+
+        } else {
+
+          video.pause();
+
+        }
+
+      });
+
+      // VIDEO PLAYING
+
+      video.addEventListener("play", () => {
+
         backgroundActive = true;
         page.classList.add("background-active");
 
-        backgroundVideo.currentTime = video.currentTime;
-        backgroundVideo.play().catch(() => {});
-      }
-
-      function deactivateBackground() {
-        backgroundActive = false;
-        page.classList.remove("background-active");
-        backgroundVideo.pause();
-      }
-
-      playControl.addEventListener("click", async () => {
-        if (video.paused) {
-          activateBackground();
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-          deactivateBackground();
-        }
-      });
-
-      video.addEventListener("play", () => {
         playControl.textContent = "pause";
 
-        if (!backgroundActive) {
-          activateBackground();
-        }
-
-        backgroundVideo.play().catch(() => {});
       });
+
+      // VIDEO PAUSED
 
       video.addEventListener("pause", () => {
+
+        backgroundActive = false;
+        page.classList.remove("background-active");
+
         playControl.textContent = "play";
-        deactivateBackground();
+
       });
 
-      video.addEventListener("ended", () => {
-        playControl.textContent = "play";
-        deactivateBackground();
-      });
-
-      video.addEventListener("timeupdate", () => {
-        if (!backgroundActive || syncing) return;
-
-        if (Math.abs(backgroundVideo.currentTime - video.currentTime) > 0.25) {
-          syncing = true;
-          backgroundVideo.currentTime = video.currentTime;
-          syncing = false;
-        }
-      });
-
-      backgroundVideo.addEventListener("play", () => {
-        if (video.paused) {
-          video.play().catch(() => {});
-        }
-      });
-
-      backgroundVideo.addEventListener("pause", () => {
-        if (!video.paused && backgroundActive) {
-          video.pause();
-        }
-      });
+      // SOUND / MUTE
 
       soundControl.addEventListener("click", () => {
+
         video.muted = !video.muted;
+
         soundControl.textContent = video.muted ? "sound" : "mute";
+
       });
 
+      // FULLSCREEN
+
       fullscreenControl.addEventListener("click", async () => {
+
         try {
+
           if (document.fullscreenElement) {
+
             await document.exitFullscreen();
+
           } else if (video.requestFullscreen) {
+
             await video.requestFullscreen();
+
           } else if (video.webkitEnterFullscreen) {
+
             video.webkitEnterFullscreen();
+
           }
+
         } catch (error) {
+
           console.error("Fullscreen unavailable:", error);
+
         }
+
       });
+
+      // KEEP PLAY LABEL SYNCHRONIZED
+
+      video.addEventListener("ended", () => {
+
+        playControl.textContent = "play";
+
+      });
+
     </script>
+
   </body>
 </html>
 
 <style is:global>
+
   @font-face {
     font-family: "Haas Grotesk Display";
     src: url("/fonts/NHaasGroteskDSPro-65Md.otf") format("opentype");
@@ -184,23 +180,7 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .background-video {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-    object-fit: cover;
-    background: #000;
-    z-index: 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-
-  body.background-active .background-video {
-    opacity: 1;
-  }
+  /* HOME */
 
   .footage-home,
   .footage-home:link,
@@ -210,7 +190,7 @@
     position: fixed;
     top: calc(20px + env(safe-area-inset-top));
     left: calc(24px + env(safe-area-inset-left));
-    z-index: 2;
+    z-index: 5;
     color: #000;
     text-decoration: none;
     font-size: 28px;
@@ -218,16 +198,17 @@
     line-height: 1;
   }
 
+  /* MAIN LAYOUT */
+
   .footage-left {
     position: absolute;
     top: calc(64px + env(safe-area-inset-top));
     left: calc(24px + env(safe-area-inset-left));
-    z-index: 1;
+    z-index: 2;
     display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    gap: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
     width: max-content;
   }
 
@@ -238,20 +219,47 @@
     gap: 10px;
   }
 
+  /* SINGLE VIDEO PLAYER */
+
   .footage-video {
     display: block;
+    position: relative;
     flex: none;
     width: 200px;
     max-width: 40vw;
     height: auto;
     margin: 0;
     background: #000;
+    object-fit: contain;
+    z-index: 0;
   }
 
+  /* EXPANDED BACKGROUND VIDEO */
+
+  body.background-active {
+    background: #000;
+  }
+
+  body.background-active .footage-video {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  /* CONTROLS */
+
   .footage-controls {
+    position: relative;
+    z-index: 3;
     display: flex;
-    align-items: center;
-    gap: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
     font-family: "Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: clamp(20px, 2vw, 28px);
     font-weight: 500;
@@ -260,7 +268,7 @@
 
   .footage-controls button {
     appearance: none;
-    display: inline;
+    display: block;
     border: none;
     outline: none;
     padding: 0;
@@ -268,6 +276,7 @@
     background: none;
     box-shadow: none;
     color: #000;
+    opacity: 1;
     font-family: inherit;
     font-size: inherit;
     font-weight: inherit;
@@ -276,20 +285,26 @@
     text-transform: lowercase;
     -webkit-tap-highlight-color: transparent;
     text-decoration: none;
+    text-align: left;
+    transition: none;
   }
 
-  .footage-controls button:hover {
-    opacity: 0.5;
-  }
-
-  /* No underline or browser focus decoration */
+  .footage-controls button:hover,
+  .footage-controls button:active,
   .footage-controls button:focus,
   .footage-controls button:focus-visible {
+    color: inherit;
+    opacity: 1;
+    background: none;
     outline: none;
     text-decoration: none;
   }
 
+  /* CAPTION */
+
   .footage-caption {
+    position: relative;
+    z-index: 3;
     display: block;
     flex: none;
     font-size: clamp(14px, 1.3vw, 18px);
@@ -300,36 +315,46 @@
     padding-bottom: 1px;
   }
 
-  /* White labels over the background video */
+  /* WHITE TEXT DURING PLAYBACK */
+
   body.background-active .footage-home,
   body.background-active .footage-controls button,
   body.background-active .footage-caption {
     color: #fff;
   }
 
-  /* Hovered controls turn black */
-  body.background-active .footage-controls button:hover {
-    color: #000;
+  body.background-active .footage-controls button:hover,
+  body.background-active .footage-controls button:active,
+  body.background-active .footage-controls button:focus,
+  body.background-active .footage-controls button:focus-visible {
+    color: #fff;
     opacity: 1;
   }
 
+  /* MOBILE */
+
   @media (max-width: 640px) {
+
     .footage-video {
       width: 120px;
     }
 
     .footage-controls {
-      gap: 10px;
+      gap: 6px;
       font-size: 18px;
     }
 
     .footage-left {
       gap: 10px;
     }
+
   }
+
+  /* SELECTION */
 
   ::selection {
     background: #000;
     color: #fff;
   }
+
 </style>
