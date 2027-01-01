@@ -251,6 +251,36 @@
     z-index: 0;
   }
 
+  /* DESKTOP FULLSCREEN VIDEO */
+
+  @media (min-width: 641px) {
+
+    body.background-active .footage-video:fullscreen {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      height: auto;
+      max-width: 100vw;
+      max-height: 100vh;
+      margin: auto;
+      object-fit: contain;
+      background: #000;
+    }
+
+    body.background-active .footage-video:-webkit-full-screen {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      height: auto;
+      max-width: 100vw;
+      max-height: 100vh;
+      margin: auto;
+      object-fit: contain;
+      background: #000;
+    }
+
+  }
+
   /* CONTROLS */
 
   .footage-controls {
@@ -329,6 +359,26 @@
   body.background-active .footage-controls button:focus-visible {
     color: #fff;
     opacity: 1;
+  }
+
+  /* DESKTOP HOVER COLORS */
+
+  @media (min-width: 641px) {
+
+    /* VIDEO PAUSED: HOVERED LABELS TURN WHITE */
+
+    .footage-controls button:hover,
+    .footage-home:hover {
+      color: #fff;
+    }
+
+    /* VIDEO PLAYING: HOVERED LABELS TURN BLACK */
+
+    body.background-active .footage-controls button:hover,
+    body.background-active .footage-home:hover {
+      color: #000;
+    }
+
   }
 
   /* MOBILE */
